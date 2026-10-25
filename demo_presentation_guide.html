@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8">
+  <title>Mamburao Lokal - System Demo & Presentation Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 14mm 14mm 14mm;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.55;
+      font-size: 13px;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #14532d 0%, #166534 60%, #15803d 100%);
+      color: #ffffff;
+      padding: 22px 26px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .header-banner h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      color: #f0fdf4;
+    }
+    .header-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: #bbf7d0;
+    }
+    .meta-tags {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tag {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    h2 {
+      font-size: 15px;
+      color: #14532d;
+      border-bottom: 2px solid #dcfce7;
+      padding-bottom: 5px;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 {
+      font-size: 13px;
+      color: #0f172a;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .step-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 13px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge-time {
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .script-box {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-style: normal;
+      color: #334155;
+    }
+    .script-box strong.speaker {
+      color: #15803d;
+      font-style: normal;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .action-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    .tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #92400e;
+      page-break-inside: avoid;
+    }
+    .tip-box strong {
+      color: #b45309;
+    }
+    .qa-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+    }
+    .qa-q {
+      font-weight: 700;
+      color: #b91c1c;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+    .qa-a {
+      color: #334155;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
+    .page-break {
+      page-break-after: always;
+    }
+    .highlight {
+      background: #fef08a;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header-banner">
+    <h1>Mamburao Lokal — System Demo & Presentation Script</h1>
+    <p>Step-by-Step Defense Guide: From Landing Page, Login, up to Moderation Workflow</p>
+    <div class="meta-tags">
+      <span class="tag">BSIT Capstone Defense</span>
+      <span class="tag">70% Filipino / 30% English (Humanized)</span>
+      <span class="tag">Full Role Walkthrough</span>
+    </div>
+  </div>
+
+  <!-- INTRODUCTION -->
+  <h2>1. Opening & Project Background (1 - 2 Mins)</h2>
+  <div class="step-card">
+    <div class="step-title">
+      <span>Panimula: Pagsalubong sa Panelists at Rationale</span>
+      <span class="badge-time">Estimated Time: 1:30 min</span>
+    </div>
+    <p>Bago mag-click ng kahit anong button, mag-umpisa sa clear at professional na intro para ma-hook agad ang panel.</p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Magandang araw po sa ating mga respected panelists. Today, our team is proud to present <strong>Mamburao Lokal</strong>. Ito po ay isang responsive business discovery and local marketplace directory platform na idinisenyo para sa bayan ng Mamburao, Occidental Mindoro.<br><br>
+      Ang main goal ng system na ito is to give visibility sa ating mga local MSMEs—tulad ng mga nagtitinda ng pasalubong, local delicacies, service providers, at accommodations—nang walang mabigat na transaction fee o kumplikadong delivery overhead. Kumokonekta ang buyers directly sa verified sellers."
+    </div>
+  </div>
+
+  <!-- PUBLIC DISCOVERY -->
+  <h2>2. Public / Buyer Discovery View (Bago Mag-Login)</h2>
+  <div class="step-card">
+    <div class="step-title">
+      <span>Hakbang: Ipakita ang Public Catalog, Filters, at Listing Details</span>
+      <span class="badge-time">Action: Screen Demo</span>
+    </div>
+    <p><span class="action-badge">ACTION</span> I-scroll ang homepage. Ipakita ang Categories, Search Bar, at Listing Cards.</p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Kahit hindi pa naka-login ang isang customer o turista, may access na siya sa <strong>Public Discovery</strong>.<br>
+      Puwede po nating i-filter ang listings by Category—halimbawa: <em>Food</em>, <em>Pasalubong</em>, or <em>Services</em>. Mayroon din po tayong dynamic Search bar kung saan real-time na nagpi-filter ang cards.<br><br>
+      Kapag clinic natin ang <strong>'View Details'</strong> sa isang product, makikita natin ang exact description, price, verified seller photo, at ang button na <strong>'Contact Seller'</strong>. Direkta po nitong bubuksan ang phone call o email para direktang makipag-transact ang buyer sa may-ari ng tindahan."
+    </div>
+    <div class="tip-box">
+      <strong>Panel Tip:</strong> Kapag tinanong kung bakit walang checkout cart tulad ng Shopee o Lazada, sabihin: <em>"By design po ito. Karamihan sa micro-sellers sa Mamburao ay nag-o-operate via direct pick-up, local meetup, o phone reservations. Iniiwasan natin ang payment gateway deductions para 100% ng kita ay mapunta sa seller."</em>
+    </div>
+  </div>
+
+  <!-- LOGIN & REGISTRATION -->
+  <h2>3. Authentication & Role-Based Access</h2>
+  <div class="step-card">
+    <div class="step-title">
+      <span>Hakbang: Pag-click ng Login / Register Modal</span>
+      <span class="badge-time">Action: Open Auth Modal</span>
+    </div>
+    <p><span class="action-badge">ACTION</span> I-click ang <strong>"Login / Register"</strong> button sa header menu.</p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Ngayon naman po, pumunta tayo sa ating <strong>Authentication System</strong>.<br>
+      Ang Mamburao Lokal ay gumagamit ng secure, role-based access control na pinapagana ng <strong>Supabase Auth and PostgreSQL Row Level Security (RLS)</strong>.<br><br>
+      Sa registration, may dalawang user options:
+      <ul>
+        <li><strong>Buyer / Visitor:</strong> Default account para makapag-save o makapag-apply later as a merchant.</li>
+        <li><strong>Business Owner (Seller):</strong> Account para sa mga may-ari ng negosyo na gustong maglista ng kanilang mga paninda.</li>
+      </ul>
+      Para po sa safety ng marketplace, ang <strong>Admin Role</strong> ay hindi pwedeng piliin sa registration form. Ang admin privileges ay ginagawad lamang directly through verified database operations para maiwasan ang privilege escalation."
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- SELLER WORKSPACE -->
+  <h2>4. Seller Workspace Demo (The Merchant Experience)</h2>
+  <div class="step-card">
+    <div class="step-title">
+      <span>Hakbang: Mag-login bilang Seller at Mag-submit ng Listing</span>
+      <span class="badge-time">Action: Seller Login & Product Submission</span>
+    </div>
+    <p><span class="action-badge">ACTION</span> Mag-login gamit ang inyong Seller credentials. Awtomatikong magpapakita ang <strong>Seller Dashboard</strong>.</p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Naka-login na po tayo ngayon as a <strong>Verified Seller</strong>. Mapapansin ninyo na may dedicated <strong>Seller Workspace</strong> na lumabas.<br><br>
+      Dito, puwedeng i-manage ng merchant ang kanyang:
+      <ol>
+        <li><strong>Business Profile:</strong> Address, operating hours, at active phone/email contact.</li>
+        <li><strong>Product Submissions:</strong> Pagdaragdag ng bagong paninda.</li>
+        <li><strong>Availability Switch:</strong> Pwedeng i-toggle ang item between <em>'Available'</em> and <em>'Unavailable'</em> nang mabilis kapag naubusan ng stock.</li>
+      </ol>
+      Isa po sa pinaka-importanteng security and quality feature ng system ay ang <strong>Required Product Photo</strong>. Hindi po papayag ang system na mag-submit ng walang picture o gumamit ng stock photos. Dapat actual photo na under 5MB (JPG, PNG, o WebP) para mapanatili ang tiwala ng mga mamimili."
+    </div>
+    <p><span class="action-badge">ACTION</span> Mag-upload ng sample product photo, lagyan ng title at price, at i-click ang <strong>Submit for Review</strong>.</p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Kapag na-submit na po ang item, mapupunta ito sa state na <strong>'Pending Review'</strong>. Hindi pa po ito agad makikita ng publiko sa homepage hangga't hindi ito sinusuri at ina-aprubahan ng ating Administrator. Ito po ang ating first layer ng defense laban sa fake o bogus listings."
+    </div>
+  </div>
+
+  <!-- ADMIN WORKSPACE -->
+  <h2>5. Administrator Workspace Demo (The Control Center)</h2>
+  <div class="step-card">
+    <div class="step-title">
+      <span>Hakbang: Moderation Queue, Photo Inspection, & Role Management</span>
+      <span class="badge-time">Action: Switch to Admin Account</span>
+    </div>
+    <p><span class="action-badge">ACTION</span> Mag-login bilang <strong>Admin</strong> (o buksan sa Incognito/Second window para makita ang live interaction).</p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Ngayon naman po, silipin natin ang <strong>Admin Workspace</strong>.<br>
+      Ang administrator ang nagsisilbing gatekeeper ng buong platform. Sa kanyang dashboard, makikita natin ang sumusunod:
+      <ul>
+        <li><strong>Seller Applications Queue:</strong> Sinusuri ang business permit o details bago bigyan ng seller access ang isang user.</li>
+        <li><strong>Pending Businesses & Products:</strong> May preview ng actual uploaded photo, price, at seller details bago i-click ang <strong>Approve</strong> o <strong>Decline</strong>.</li>
+        <li><strong>Category Management:</strong> Puwedeng magdagdag ng bagong category (halimbawa: <em>Handicrafts</em>) o i-toggle ang availability nito.</li>
+        <li><strong>System Statistics:</strong> Real-time counts ng approved businesses, active products, at registered sellers.</li>
+      </ul>"
+    </div>
+  </div>
+
+  <!-- REALTIME SYNC FEATURE (WOW FACTOR) -->
+  <h2>6. The Realtime Synchronization (The Defense Wow-Factor!)</h2>
+  <div class="step-card" style="border-left-color: #2563eb;">
+    <div class="step-title">
+      <span style="color: #1d4ed8;">Highlight Feature: Instant WebSocket Updates nang Walang Page Refresh</span>
+      <span class="badge-time" style="background: #dbeafe; color: #1e40af;">Live Interaction</span>
+    </div>
+    <p><span class="action-badge" style="background: #dbeafe; color: #1e40af;">ACTION</span> 
+      Pindutin ang <strong>"Approve"</strong> sa Admin window habang nakikita ang Buyer/Public page sa kabilang tab o monitor.
+    </p>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "Isa po sa pinaka-advanced technical feature ng aming web application ay ang <strong>Supabase Realtime Engine</strong>.<br><br>
+      Panoorin po ninyo: Sa sandaling i-click ko ang <strong>'Approve'</strong> button dito sa Admin dashboard, <em>without refreshing the page</em> sa customer screen, kusa pong lilitaw ang bagong approved product sa public directory card list!<br>
+      Naka-establish po ito sa persistent PostgreSQL change replication sa pamamagitan ng WebSockets. Walang delay at seamless ang user experience."
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- PANEL QUESTIONS & STRONG ANSWERS -->
+  <h2>7. Panelist Q&A Defense Sheet (Anticipated Questions)</h2>
+  <p>Ito ang top 5 questions na madalas itanong ng IT panel kasama ang pinakamalakas at teknikal na sagot:</p>
+
+  <div class="qa-card">
+    <div class="qa-q">Q1: Bakit walang shopping cart o online payment gateway tulad ng GCash o PayMaya?</div>
+    <div class="qa-a">
+      <strong>Sagot:</strong> "Sir/Ma'am, <em>local discovery and directory marketplace</em> po ang purpose ng project para sa bayan ng Mamburao. Karamihan po sa mga micro-sellers at sari-sari/local shops sa probinsya ay direct payment on meet-up o cash-on-pickup ang preference. Ang paglalagay ng payment gateway ay mag-i-incur ng 2.5% to 3.5% transaction fee at tax withholding na mabigat sa small vendors. Sa aming direct contact integration (phone call/email), 100% ng benta ay buo nilang nakukuha."
+    </div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">Q2: Paano ninyo sinisigurado na hindi mai-scam ang buyers sa mga listed items?</div>
+    <div class="qa-a">
+      <strong>Sagot:</strong> "May <strong>two-layer verification</strong> po kami. Una, bago makapagbenta, kailangan mag-apply ang seller at dadaan sa review ng Admin. Pangalawa, bawat product submission ay may <em>mandatory real photo upload policy</em>. Naka-store po ito sa secure Supabase bucket na may signed URLs at strict file-type checking (JPEG/PNG/WebP, max 5MB). Walang item na lumalabas sa publiko nang hindi aprubado ng administrator."
+    </div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">Q3: Paano ang security ng inyong database laban sa unauthorized updates o data breach?</div>
+    <div class="qa-a">
+      <strong>Sagot:</strong> "Gumamit po kami ng <strong>PostgreSQL Row Level Security (RLS)</strong> sa Supabase. Ibig sabihin, kahit may marunong mag-inspect ng network requests, hindi pwedeng i-update ng isang seller ang produkto ng ibang seller dahil may database policy na sumusuri sa <code>auth.uid() = owner_id</code>. At ang admin endpoints naman ay protektado ng role validation functions sa database level, hindi lang sa frontend UI."
+    </div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">Q4: Ano ang tech stack ng application at bakit ito ang pinili ninyo?</div>
+    <div class="qa-a">
+      <strong>Sagot:</strong> "Gumamit kami ng <strong>React + Vite</strong> para sa napakabilis na frontend rendering at optimized bundle size. Sa backend at data persistence, gumamit kami ng <strong>Supabase (PostgreSQL)</strong> na may built-in authentication, media storage, at WebSocket-based Realtime synchronization. Naka-host po ang buong web application sa <strong>Vercel Cloud</strong> para sa 99.9% uptime at global CDN distribution."
+    </div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">Q5: Ano ang mangyayari kapag nagbago ang presyo o detalye ng produkto si seller?</div>
+    <div class="qa-a">
+      <strong>Sagot:</strong> "Kapag inedit po ni seller ang kanyang business info o product details, awtomatikong babalik sa <code>status = 'pending'</code> ang listing. Muling dadaan ito sa pagsusuri ng admin bago muling ma-update sa live public directory. Pinipigilan nito ang tinatawag na 'bait-and-switch' tactic."
+    </div>
+  </div>
+
+  <!-- CLOSING SCRIPT -->
+  <h2>8. Concluding Remarks (30 Seconds)</h2>
+  <div class="step-card" style="border-left-color: #0f172a;">
+    <div class="step-title">
+      <span>Pangwakas na Salita</span>
+      <span class="badge-time">Closing</span>
+    </div>
+    <div class="script-box">
+      <strong class="speaker">Salita ng Presenter:</strong>
+      "In summary, <strong>Mamburao Lokal</strong> bridges the digital divide for local micro-entrepreneurs in our municipality. Through a lightweight, responsive interface, authenticated moderation workflows, and realtime updates, we provide our community with a reliable, localized commerce directory.<br><br>
+      Maraming salamat po sa inyong oras at pakikinig. Handa na po kaming sagutin ang inyong mga karagdagang katanungan at suhestiyon."
+    </div>
+  </div>
+
+  <!-- QUICK CHECKLIST -->
+  <h2>9. Pre-Presentation Setup Checklist (Bago Pumunta sa Harap)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">Item</th>
+        <th style="width: 45%;">Detalye / Paalala</th>
+        <th style="width: 30%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Vercel Live Link</strong></td>
+        <td>Siguraduhing live ang site sa Vercel at naka-configure ang Environment Variables.</td>
+        <td>[ ] Handa</td>
+      </tr>
+      <tr>
+        <td><strong>2. Prepared Accounts</strong></td>
+        <td>Maghanda ng 1 Buyer account, 1 Seller account, at 1 Admin account na may naka-ready na passwords.</td>
+        <td>[ ] Handa</td>
+      </tr>
+      <tr>
+        <td><strong>3. Sample Photos</strong></td>
+        <td>Mag-save ng 2 malilinaw na sample photos ng local product (eg. Banana Chips, Suman) sa desktop para sa live upload demo.</td>
+        <td>[ ] Handa</td>
+      </tr>
+      <tr>
+        <td><strong>4. Two Browser Tabs</strong></td>
+        <td>Tab 1: Public/Customer View. Tab 2 (Incognito): Admin Dashboard (para sa Realtime approve demo).</td>
+        <td>[ ] Handa</td>
+      </tr>
+      <tr>
+        <td><strong>5. Stable Internet</strong></td>
+        <td>Kailangan ng internet connection para sa Supabase WebSocket realtime at image upload.</td>
+        <td>[ ] Handa</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>

@@ -192,6 +192,7 @@ function App() {
   const [sellerApplication, setSellerApplication] = useState(null)
   const [editingBusinessId, setEditingBusinessId] = useState('')
   const [businessImage, setBusinessImage] = useState(null)
+  const [businessImagePreview, setBusinessImagePreview] = useState('')
   const [productImage, setProductImage] = useState(null)
   const [adminQueue, setAdminQueue] = useState({ applications: [], businesses: [], products: [], profiles: [], categories: [], approvedBusinesses: [], approvedProducts: [] })
   const [adminStats, setAdminStats] = useState({ businesses: 0, products: 0, sellers: 0 })
@@ -489,6 +490,7 @@ function App() {
       setNotice('Business profile submitted for administrator review.')
       setEditingBusinessId('')
       setBusinessImage(null)
+      setBusinessImagePreview('')
       setBusinessForm({ business_name: '', description: '', category_id: '', address: '', phone: '', contact_email: '', operating_hours: '' })
       await Promise.all([loadSellerData(session), loadDirectory()])
     } catch (error) {
@@ -543,9 +545,18 @@ function App() {
     setProductImage(file)
   }
 
+  function selectBusinessImage(file) {
+    setBusinessImagePreview(file ? URL.createObjectURL(file) : '')
+    setBusinessImage(file)
+  }
+
   useEffect(() => () => {
     if (productImagePreview) URL.revokeObjectURL(productImagePreview)
   }, [productImagePreview])
+
+  useEffect(() => () => {
+    if (businessImagePreview) URL.revokeObjectURL(businessImagePreview)
+  }, [businessImagePreview])
 
   async function signListingImages(items, pathField) {
     return Promise.all(items.map(async (item) => {
@@ -781,8 +792,9 @@ function App() {
                   <label>Operating hours<input maxLength="250" value={businessForm.operating_hours} onChange={(event) => setBusinessForm({ ...businessForm, operating_hours: event.target.value })} /></label>
                   <label>Contact number<input type="tel" maxLength="40" value={businessForm.phone} onChange={(event) => setBusinessForm({ ...businessForm, phone: event.target.value })} /></label>
                   <label>Contact email<input type="email" maxLength="254" value={businessForm.contact_email} onChange={(event) => setBusinessForm({ ...businessForm, contact_email: event.target.value })} /></label>
-                  <label>Business photo (JPG, PNG, or WebP; 5 MB max)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setBusinessImage(event.target.files?.[0] || null)} /></label>
-                  <div className="form-actions"><button className="button button-green">{editingBusinessId ? 'Resubmit for review' : 'Submit business for review'}</button>{editingBusinessId && <button type="button" className="button button-outline" onClick={() => { setEditingBusinessId(''); setBusinessForm({ business_name: '', description: '', category_id: '', address: '', phone: '', contact_email: '', operating_hours: '' }) }}>Cancel edit</button>}</div>
+                  <label>Business photo (JPG, PNG, or WebP; 5 MB max)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectBusinessImage(event.target.files?.[0] || null)} /></label>
+                  {businessImagePreview && <div className="product-upload-preview"><img src={businessImagePreview} alt="Preview of the selected business photo" /><span>Preview · this photo will be shown on the business card after approval</span></div>}
+                  <div className="form-actions"><button className="button button-green">{editingBusinessId ? 'Resubmit for review' : 'Submit business for review'}</button>{editingBusinessId && <button type="button" className="button button-outline" onClick={() => { setEditingBusinessId(''); setBusinessImage(null); setBusinessImagePreview(''); setBusinessForm({ business_name: '', description: '', category_id: '', address: '', phone: '', contact_email: '', operating_hours: '' }) }}>Cancel edit</button>}</div>
                 </form>
                 <h3>Add a product listing</h3>
                 {sellerBusinesses.some((business) => business.status === 'approved') ? (
