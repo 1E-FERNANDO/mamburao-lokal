@@ -3,15 +3,8 @@
 export const categories = [
   { id: 'all', label: 'All categories', icon: 'all' },
   { id: 'food', label: 'Food & restaurants', icon: 'food' },
-  { id: 'grocery', label: 'Grocery & convenience', icon: 'grocery' },
-  { id: 'fashion', label: 'Clothing & fashion', icon: 'fashion' },
-  { id: 'pasalubong', label: 'Pasalubong & local products', icon: 'pasalubong' },
-  { id: 'accommodation', label: 'Accommodation', icon: 'accommodation' },
-  { id: 'tourism', label: 'Tourism & travel', icon: 'tourism' },
-  { id: 'beauty', label: 'Beauty & personal care', icon: 'beauty' },
-  { id: 'electronics', label: 'Electronics & gadgets', icon: 'electronics' },
-  { id: 'home', label: 'Home & general merchandise', icon: 'home' },
-  { id: 'services', label: 'Other local services', icon: 'services' },
+  { id: 'accommodation', label: 'Accommodation & tourism', icon: 'accommodation' },
+  { id: 'shops', label: 'Shops & products', icon: 'shops' },
 ]
 
 export const businesses = [
@@ -34,7 +27,7 @@ export const businesses = [
     id: 'sample-stay',
     name: 'Mamburao Coastal Guesthouse',
     category: 'accommodation',
-    categoryLabel: 'Accommodation',
+    categoryLabel: 'Accommodation & tourism',
     description: 'Cozy and serene beachfront guesthouse for tourists, families, and solo travelers visiting Occidental Mindoro.',
     location: 'Brgy. Balansay, Mamburao, Occidental Mindoro',
     hours: '24/7 Front Desk · Check-in 2:00 PM',
@@ -48,8 +41,8 @@ export const businesses = [
   {
     id: 'sample-local-shop',
     name: 'Mindoro Craft & Pasalubong Hub',
-    category: 'pasalubong',
-    categoryLabel: 'Pasalubong & local products',
+    category: 'shops',
+    categoryLabel: 'Shops & products',
     description: 'Your one-stop shop for authentic Mamburao banana chips, Mangyan woven handicrafts, and provincial delicacies.',
     location: 'National Highway, Poblacion 1, Mamburao',
     hours: '8:00 AM – 7:00 PM daily',
@@ -63,8 +56,8 @@ export const businesses = [
   {
     id: 'sample-tour-service',
     name: 'Occidental Eco-Trek & Travel',
-    category: 'tourism',
-    categoryLabel: 'Tourism & travel',
+    category: 'accommodation',
+    categoryLabel: 'Accommodation & tourism',
     description: 'Guided day tours, river trekking, coastal island excursions, and Mangyan cultural heritage trips around Mamburao.',
     location: 'Poblacion, Mamburao, Occidental Mindoro',
     hours: '6:00 AM – 6:00 PM (By appointment)',
@@ -81,8 +74,8 @@ export const products = [
   {
     id: 'sample-product-one',
     name: 'Crispy Sweet Banana Chips (250g)',
-    category: 'pasalubong',
-    categoryLabel: 'Pasalubong & local products',
+    category: 'shops',
+    categoryLabel: 'Shops & products',
     description: 'Thinly sliced native Saba bananas coated in organic sugarcane honey. Crunchy, golden, and freshly baked in Mamburao.',
     businessName: 'Mindoro Craft & Pasalubong Hub',
     price: 120,
@@ -96,8 +89,8 @@ export const products = [
   {
     id: 'sample-product-two',
     name: 'Mangyan Handwoven Bamboo Basket',
-    category: 'home',
-    categoryLabel: 'Home & general merchandise',
+    category: 'shops',
+    categoryLabel: 'Shops & products',
     description: 'Authentic handcrafted storage basket woven by indigenous artisans using sun-dried forest bamboo and rattan vines.',
     businessName: 'Mindoro Craft & Pasalubong Hub',
     price: 350,
@@ -141,8 +134,8 @@ export const products = [
   {
     id: 'sample-product-five',
     name: 'Pure Wild Forest Honey (350ml)',
-    category: 'pasalubong',
-    categoryLabel: 'Pasalubong & local products',
+    category: 'shops',
+    categoryLabel: 'Shops & products',
     description: '100% raw and unfiltered wild honey gathered sustainably from the forests of Mount Halcon and Occidental Mindoro.',
     businessName: 'Mindoro Craft & Pasalubong Hub',
     price: 320,
