@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { businesses as sampleBusinesses, categories as sampleCategories, products as sampleProducts } from './data/businesses.js'
+import { categoryPhotos, galleryPhotos } from './data/photos.js'
 import { supabase } from './lib/supabase.js'
 import { animateListingCards, animateModal, initLandingAnimations, revealFeatured } from './lib/animations.js'
 import './styles.css'
@@ -738,14 +739,29 @@ function App() {
           <div className="section-heading"><div><p className="eyebrow">BROWSE YOUR WAY</p><h2>Find it by category</h2></div><a href="#explore">Explore all <span>→</span></a></div>
           <div className="category-grid">
             {categories.filter((category) => category.id !== 'all').map((category) => (
-              <button className={`category-tile ${activeCategory === category.id ? 'category-selected' : ''}`} key={category.id} onClick={() => selectCategory(category.id)}>
+              <button className={`category-tile ${categoryPhotos[category.id] ? 'has-photo' : ''} ${activeCategory === category.id ? 'category-selected' : ''}`} key={category.id} onClick={() => selectCategory(category.id)}>
                 <span className="category-emoji" aria-hidden="true">{categoryIcons[category.icon] || categoryIcons[category.id] || '✳'}</span>
                 <span>{category.label}</span><b aria-hidden="true">↗</b>
+                {categoryPhotos[category.id] && <><img className="tile-photo" src={categoryPhotos[category.id]} alt="" loading="lazy" /><span className="tile-shade" aria-hidden="true" /></>}
               </button>
             ))}
           </div>
         </section>
 
+
+
+        <section className="gallery-section" id="gallery" data-reveal-section>
+          <div className="section-heading"><div><p className="eyebrow">MAMBURAO AT A GLANCE</p><h2>Come for the view, stay for the finds</h2></div></div>
+          <div className="gallery-grid">
+            {galleryPhotos.map((photo) => (
+              <figure className={`gallery-item gallery-${photo.size}`} key={photo.id}>
+                <img src={photo.src} alt={photo.title} loading="lazy" />
+                <figcaption><strong>{photo.title}</strong><span>{photo.caption}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="photo-credit">Illustrative stock photos. Replace with real Mamburao photos.</p>
+        </section>
 
         <section className="how-section" id="how-it-works" data-reveal-section>
           <div className="section-heading"><div><p className="eyebrow">SIMPLE AS 1-2-3</p><h2>How Mamburao Lokal works</h2></div></div>

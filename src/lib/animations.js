@@ -87,6 +87,16 @@ export function initLandingAnimations(root) {
     })
     gsap.set('.category-tile', { opacity: 0 })
 
+    ScrollTrigger.batch('.gallery-item', {
+      start: 'top 90%',
+      once: true,
+      onEnter: (batch) => batch.forEach((item, i) => {
+        gsap.fromTo(item, { clipPath: 'inset(12% 12% 12% 12% round 16px)', opacity: 0, y: 40 }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', opacity: 1, y: 0, duration: 1, delay: i * 0.12, ease: 'power3.out', clearProps: 'clipPath,opacity,transform' })
+        gsap.fromTo(item.querySelector('img'), { scale: 1.25 }, { scale: 1, duration: 1.4, delay: i * 0.12, ease: 'power2.out', clearProps: 'transform' })
+      }),
+    })
+    gsap.set('.gallery-item', { opacity: 0 })
+
     ScrollTrigger.batch('.step-card', {
       start: 'top 88%',
       once: true,
