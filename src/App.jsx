@@ -98,14 +98,21 @@ function DetailDialog({ item, type, onClose }) {
   )
 }
 
-function AuthDialog({ onClose, onAuthenticated }) {
+function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer' }) {
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
-  const [accountType, setAccountType] = useState('buyer')
+  const [accountType, setAccountType] = useState(initialRole)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const isSeller = accountType === 'seller'
+
+  function switchRole(role) {
+    setAccountType(role)
+    setMessage('')
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -148,15 +155,21 @@ function AuthDialog({ onClose, onAuthenticated }) {
       <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="modal-close" onClick={onClose} aria-label="Close sign in">×</button>
         <p className="eyebrow">MAMBURAO LOKAL ACCOUNT</p>
-        <h2 id="auth-title">{supabase ? (mode === 'login' ? 'Welcome back' : 'Create your account') : 'Accounts are not connected yet'}</h2>
+        <h2 id="auth-title">{supabase ? (mode === 'login' ? (isSeller ? 'Seller sign in' : 'Buyer sign in') : (isSeller ? 'Register as a seller' : 'Register as a buyer')) : 'Accounts are not connected yet'}</h2>
+        {supabase && (
+          <div className="auth-tabs" role="tablist" aria-label="Account type">
+            <button type="button" role="tab" aria-selected={!isSeller} className={!isSeller ? 'tab-active' : ''} onClick={() => switchRole('buyer')}>🛍️ Buyer</button>
+            <button type="button" role="tab" aria-selected={isSeller} className={isSeller ? 'tab-active' : ''} onClick={() => switchRole('seller')}>🏪 Seller</button>
+          </div>
+        )}
+        {supabase && <p className="auth-intro">{isSeller ? 'For business owners. Register to list your store and products. An administrator reviews your business before it goes public.' : 'For locals and visitors. Create an account to browse and contact local businesses.'}</p>}
         {supabase ? (
           <form className="stack-form" onSubmit={submit}>
             {mode === 'signup' && <label>Full name<input required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} /></label>}
-            {mode === 'signup' && <label>Account type<select value={accountType} onChange={(event) => setAccountType(event.target.value)}><option value="buyer">Buyer / visitor</option><option value="seller">Business owner (apply to become a seller)</option></select></label>}
             <label>Email address<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
             <label>Password<input required minLength="8" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
             {message && <p className="form-message" role="status">{message}</p>}
-            <button className="button button-green" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Register'}</button>
+            <button className="button button-green" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? (isSeller ? 'Sign in as seller' : 'Sign in as buyer') : (isSeller ? 'Register my business account' : 'Register as buyer')}</button>
             <button type="button" className="text-button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage('') }}>
               {mode === 'login' ? 'New here? Create an account' : 'Already registered? Sign in'}
             </button>
@@ -752,7 +765,7 @@ function App() {
         <section className="seller-promo" id="seller">
           <div className="seller-promo-icon">⌂</div>
           <div><p className="eyebrow">FOR LOCAL BUSINESS OWNERS</p><h2>Help more people find you.</h2><p>Register your business and share your products with the Mamburao community. Listings are reviewed before they become public.</p></div>
-          <button className="button button-green" onClick={() => session ? document.getElementById('seller-tools')?.scrollIntoView({ behavior: 'smooth' }) : setAuthOpen(true)}>{session ? 'Seller dashboard' : 'Register your business'} <span>→</span></button>
+          <button className="button button-green" onClick={() => session ? document.getElementById('seller-tools')?.scrollIntoView({ behavior: 'smooth' }) : setAuthOpen('seller')}>{session ? 'Seller dashboard' : 'Register your business'} <span>→</span></button>
         </section>
 
         {session && (
@@ -851,7 +864,7 @@ function App() {
         <small className="footer-disclaimer">A community discovery platform · Verify listing details directly with the business.</small>
       </footer>
       {selectedItem && <DetailDialog item={selectedItem} type={selectedItem.type} onClose={() => setSelectedItem(null)} />}
-      {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} onAuthenticated={handleAuth} />}
+      {authOpen && <AuthDialog key={authOpen} initialRole={authOpen === 'seller' ? 'seller' : 'buyer'} onClose={() => setAuthOpen(false)} onAuthenticated={handleAuth} />}
     </>
   )
 }
