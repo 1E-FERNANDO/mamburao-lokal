@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { businesses as sampleBusinesses, categories as sampleCategories, products as sampleProducts } from './data/businesses.js'
 import { supabase } from './lib/supabase.js'
+import { animateListingCards, animateModal, initLandingAnimations, revealFeatured } from './lib/animations.js'
 import './styles.css'
 
 const categoryIcons = {
@@ -108,6 +109,9 @@ function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer' }) {
   const [busy, setBusy] = useState(false)
 
   const isSeller = accountType === 'seller'
+  const backdropRef = useRef(null)
+  const modalRef = useRef(null)
+  useEffect(() => { animateModal(modalRef.current, backdropRef.current) }, [])
 
   function switchRole(role) {
     setAccountType(role)
@@ -151,8 +155,8 @@ function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer' }) {
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div ref={backdropRef} className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <section ref={modalRef} className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="modal-close" onClick={onClose} aria-label="Close sign in">×</button>
         <p className="eyebrow">MAMBURAO LOKAL ACCOUNT</p>
         <h2 id="auth-title">{supabase ? (mode === 'login' ? (isSeller ? 'Seller sign in' : 'Buyer sign in') : (isSeller ? 'Register as a seller' : 'Register as a buyer')) : 'Accounts are not connected yet'}</h2>
@@ -667,6 +671,27 @@ function App() {
   const featuredBusinesses = businesses.filter((item) => item.featured)
   const featuredProducts = products.filter((item) => item.featured)
 
+  const mainRef = useRef(null)
+  const featuredRef = useRef(null)
+  const exploreRef = useRef(null)
+  const firstExploreRender = useRef(true)
+
+  // Landing intro + scroll animations (once)
+  useEffect(() => initLandingAnimations(mainRef.current), [])
+
+  // Featured cards reveal on scroll once listings have loaded
+  useEffect(() => {
+    if (loadingListings) return undefined
+    return revealFeatured(featuredRef.current)
+  }, [loadingListings, featuredBusinesses.length, featuredProducts.length])
+
+  // Re-animate directory cards whenever filters, tabs, search or sorting change
+  useEffect(() => {
+    if (loadingListings) return
+    if (firstExploreRender.current) { firstExploreRender.current = false; return }
+    animateListingCards(exploreRef.current)
+  }, [loadingListings, activeView, activeCategory, query, sortOrder, filteredBusinesses.length, filteredProducts.length])
+
   function selectCategory(slug) {
     setActiveCategory(slug)
     setActiveView('businesses')
@@ -686,13 +711,13 @@ function App() {
         </div>
       </header>
 
-      <main id="home" className={session && showDashboard ? 'dashboard-mode' : ''}>
+      <main id="home" ref={mainRef} className={session && showDashboard ? 'dashboard-mode' : ''}>
         {!supabase && <div className="demo-banner"><strong>DEMO MODE</strong><span>Listings are illustrative samples, not real local businesses. Connect Supabase to enable accounts and live approved listings.</span></div>}
         {notice && <div className="notice-bar" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div>}
         <section className="market-hero">
           <div className="hero-copy-column">
             <p className="eyebrow"><span className="eyebrow-dot" /> OCCIDENTAL MINDORO · PHILIPPINES</p>
-            <h1>Discover local<br />businesses in <span>Mamburao.</span></h1>
+            <h1 className="hero-title"><span className="line"><span className="line-inner">Discover local</span></span><span className="line"><span className="line-inner">businesses in</span></span><span className="line"><span className="line-inner accent">Mamburao.</span></span></h1>
             <p className="hero-description">Explore local shops, products, food, and services in one place. Your next favorite find is closer than you think.</p>
             <form className="market-search" onSubmit={(event) => { event.preventDefault(); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }}>
               <span aria-hidden="true">⌕</span><label className="sr-only" htmlFor="market-search">Search products, services, and businesses</label>
@@ -709,7 +734,7 @@ function App() {
           </div>
         </section>
 
-        <section className="category-section" id="categories">
+        <section className="category-section" id="categories" data-reveal-section>
           <div className="section-heading"><div><p className="eyebrow">BROWSE YOUR WAY</p><h2>Find it by category</h2></div><a href="#explore">Explore all <span>→</span></a></div>
           <div className="category-grid">
             {categories.filter((category) => category.id !== 'all').map((category) => (
@@ -721,14 +746,24 @@ function App() {
           </div>
         </section>
 
+
+        <section className="how-section" id="how-it-works" data-reveal-section>
+          <div className="section-heading"><div><p className="eyebrow">SIMPLE AS 1-2-3</p><h2>How Mamburao Lokal works</h2></div></div>
+          <div className="steps-grid">
+            <article className="step-card"><span className="step-number">1</span><div className="step-icon" aria-hidden="true">🔎</div><h3>Browse &amp; search</h3><p>Pick a category or search for a shop, a place to stay, or something good to eat around Mamburao.</p></article>
+            <article className="step-card"><span className="step-number">2</span><div className="step-icon" aria-hidden="true">📞</div><h3>Contact the seller</h3><p>Check the seller-provided hours and details, then reach out directly to confirm before you go.</p></article>
+            <article className="step-card"><span className="step-number">3</span><div className="step-icon" aria-hidden="true">🌴</div><h3>Visit &amp; support local</h3><p>Drop by, buy local, and help Mamburao's small businesses grow, whether you live here or you're just visiting.</p></article>
+          </div>
+        </section>
+
         {(featuredBusinesses.length > 0 || featuredProducts.length > 0) && (
-          <section className="showcase-section" aria-label="Featured local listings">
+          <section className="showcase-section" aria-label="Featured local listings" ref={featuredRef}>
             {featuredBusinesses.length > 0 && <div className="showcase-block"><div className="section-heading"><div><p className="eyebrow">GET TO KNOW THE COMMUNITY</p><h2>Featured local businesses</h2></div><button className="showcase-link" onClick={() => { setActiveView('businesses'); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }}>Browse businesses →</button></div><div className="listing-grid">{featuredBusinesses.slice(0, 4).map((item) => <ListingCard key={item.id} item={item} type="business" onSelect={(business) => setSelectedItem({ ...business, type: 'business' })} />)}</div></div>}
             {featuredProducts.length > 0 && <div className="showcase-block"><div className="section-heading"><div><p className="eyebrow">MADE OR SHARED LOCALLY</p><h2>Popular product picks</h2></div><button className="showcase-link" onClick={() => { setActiveView('products'); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }}>Browse products →</button></div><div className="listing-grid">{featuredProducts.slice(0, 4).map((item) => <ListingCard key={item.id} item={item} type="product" onSelect={(product) => setSelectedItem({ ...product, type: 'product' })} />)}</div></div>}
           </section>
         )}
 
-        <section className="explore-section" id="explore">
+        <section className="explore-section" id="explore" data-reveal-section ref={exploreRef}>
           <div className="section-heading explore-heading">
             <div><p className="eyebrow">THE LOCAL DIRECTORY</p><h2>Explore Mamburao Lokal</h2><p className="section-subtitle">Find a business, a useful service, or something good to bring home.</p></div>
             <label className="sort-control">Sort by
