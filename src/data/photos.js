@@ -17,3 +17,14 @@ export const galleryPhotos = [
   { id: 'mountains', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Landscape_in_Mamburao_07.tif/lossy-page1-1280px-Landscape_in_Mamburao_07.tif.jpg', title: 'Town & mountains', caption: 'Mamburao with the hills behind', size: 'wide', credit: 'Illinois_Roadbuff (Rogue Jr)', license: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Landscape_in_Mamburao_07.tif' },
   { id: 'road', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Mindoro_West_Coastal_Road_in_Mamburao_01.tif/lossy-page1-1280px-Mindoro_West_Coastal_Road_in_Mamburao_01.tif.jpg', title: 'Along the coastal road', caption: 'Everyday streets of Mamburao', size: 'wide', credit: 'Illinois_Roadbuff (Rogue Jr)', license: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Mindoro_West_Coastal_Road_in_Mamburao_01.tif' },
 ]
+
+// Hero slideshow (rendered with Three.js). Larger 1920px versions of the same real photos.
+const hd = (url) => url.replace('1280px', '1920px')
+const byId = Object.fromEntries(galleryPhotos.map((photo) => [photo.id, photo]))
+export const heroPhotos = [
+  { ...byId.sunset, src: hd(byId.sunset.src), label: 'Golden hour' },
+  { ...byId.mountains, src: hd(byId.mountains.src), label: 'The town' },
+  { ...byId.mangyan, src: hd(byId.mangyan.src), label: 'Heritage' },
+  { ...byId.liboro, src: hd(byId.liboro.src), label: 'Town plaza' },
+  { ...byId.road, src: hd(byId.road.src), label: 'Daily life' },
+]

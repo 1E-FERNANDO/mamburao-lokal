@@ -38,28 +38,14 @@ export function initLandingAnimations(root) {
       .from('.market-search', { y: 26, opacity: 0, scale: 0.97, duration: 0.7 }, '-=0.5')
       .from('.hero-trust', { opacity: 0, duration: 0.6 }, '-=0.3')
 
-    // Hero scene: reveal the landscape layer by layer
-    const scene = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.2 })
-    scene
-      .from('.hero-scene', { xPercent: 12, opacity: 0, duration: 1.1, ease: 'power3.out' })
-      .from('.scene-sun', { y: 90, scale: 0.6, opacity: 0, duration: 1.2, ease: 'power2.out' }, '-=0.7')
-      .from('.hill-one', { yPercent: 45, opacity: 0, duration: 0.9 }, '-=0.9')
-      .from('.hill-two', { yPercent: 55, opacity: 0, duration: 0.9 }, '-=0.75')
-      .from('.scene-sea', { yPercent: 100, duration: 0.8 }, '-=0.7')
-      .from('.scene-village i', { y: 24, scaleY: 0, transformOrigin: 'bottom center', opacity: 0, duration: 0.55, stagger: 0.1, ease: 'back.out(1.8)' }, '-=0.4')
-      .from('.scene-note', { y: 30, opacity: 0, rotate: -8, duration: 0.8, ease: 'back.out(1.6)' }, '-=0.2')
+    // Hero slideshow chrome (the photos themselves animate in the Three.js shader)
+    gsap.timeline({ defaults: { ease: 'power3.out' }, delay: 0.9 })
+      .from('.hero-slide-card', { y: 40, opacity: 0, duration: 0.9 })
+      .from('.hero-dots button', { scaleX: 0, transformOrigin: 'left center', duration: 0.5, stagger: 0.08 }, '-=0.5')
+      .from('.hero-scroll-cue', { y: -10, opacity: 0, duration: 0.6 }, '-=0.3')
+    gsap.to('.hero-scroll-cue span', { y: 8, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 })
 
-    // Gentle ambient loops
-    gsap.to('.scene-sun', { y: -10, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 })
-    gsap.to('.scene-note', { y: -6, duration: 2.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.4 })
-    gsap.to('.scene-village', { y: -3, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 })
-
-    // Hero parallax on scroll
-    gsap.to('.hero-scene', {
-      yPercent: 8,
-      ease: 'none',
-      scrollTrigger: { trigger: '.market-hero', start: 'top top', end: 'bottom top', scrub: true },
-    })
+    // Hero copy drifts up and fades as you scroll away
     gsap.to('.hero-copy-column', {
       yPercent: -6,
       opacity: 0.4,

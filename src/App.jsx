@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { businesses as sampleBusinesses, categories as sampleCategories, products as sampleProducts } from './data/businesses.js'
-import { categoryPhotos, galleryPhotos } from './data/photos.js'
+import { categoryPhotos, galleryPhotos, heroPhotos } from './data/photos.js'
 import { supabase } from './lib/supabase.js'
 import { animateListingCards, animateModal, initLandingAnimations, revealCategoryTiles, revealFeatured } from './lib/animations.js'
 import './styles.css'
@@ -784,19 +784,38 @@ function App() {
   const firstExploreRender = useRef(true)
   const hero3dRef = useRef(null)
   const categoriesRef = useRef(null)
-  const [scene3d, setScene3d] = useState(false)
+  const heroGalleryRef = useRef(null)
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [heroWebgl, setHeroWebgl] = useState(false)
 
-  // Three.js hero scene (lazy-loaded so it does not slow the first paint)
+  // Three.js slideshow of real Mamburao photos (lazy-loaded so it does not slow the first paint)
   useEffect(() => {
-    let dispose = null
+    let gallery = null
     let cancelled = false
-    import('./lib/hero3d.js').then((module) => {
-      if (cancelled) return
-      dispose = module.initHero3D(hero3dRef.current)
-      if (dispose) setScene3d(true)
-    }).catch(() => {})
-    return () => { cancelled = true; if (dispose) dispose(); setScene3d(false) }
+    import('./lib/heroGallery.js')
+      .then((module) => module.initHeroGallery(hero3dRef.current, heroPhotos, { onChange: setHeroIndex, interval: 6 }))
+      .then((result) => {
+        if (cancelled) { result?.dispose(); return }
+        gallery = result
+        heroGalleryRef.current = result
+        if (result) setHeroWebgl(true)
+      })
+      .catch(() => {})
+    return () => { cancelled = true; gallery?.dispose(); heroGalleryRef.current = null; setHeroWebgl(false) }
   }, [])
+
+  // Fallback (no WebGL): simple timed rotation of the photos
+  useEffect(() => {
+    if (heroWebgl) return undefined
+    const timer = window.setInterval(() => setHeroIndex((index) => (index + 1) % heroPhotos.length), 7000)
+    return () => window.clearInterval(timer)
+  }, [heroWebgl])
+
+  function goToHeroSlide(index) {
+    if (heroGalleryRef.current) heroGalleryRef.current.goTo(index)
+    else setHeroIndex(index)
+  }
+  const heroPhoto = heroPhotos[heroIndex]
 
   // Landing intro + scroll animations (once)
   useEffect(() => initLandingAnimations(mainRef.current), [])
@@ -839,7 +858,12 @@ function App() {
       <main id="home" ref={mainRef} className={session && showDashboard ? 'dashboard-mode' : ''}>
         {!supabase && <div className="demo-banner"><strong>DEMO MODE</strong><span>Listings are illustrative samples, not real local businesses. Connect Supabase to enable accounts and live approved listings.</span></div>}
         {notice && <div className="notice-bar" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss message">×</button></div>}
-        <section className="market-hero">
+        <section className="market-hero hero-cinematic">
+          <div className={`hero-media ${heroWebgl ? 'webgl-ready' : ''}`} aria-hidden="true">
+            {heroPhotos.map((photo, index) => <img key={photo.id} className={`hero-fallback ${index === heroIndex ? 'is-active' : ''}`} src={photo.src} alt="" loading={index === 0 ? 'eager' : 'lazy'} />)}
+            <div className="hero-3d" ref={hero3dRef} />
+            <div className="hero-overlay" />
+          </div>
           <div className="hero-copy-column">
             <p className="eyebrow"><span className="eyebrow-dot" /> OCCIDENTAL MINDORO · PHILIPPINES</p>
             <h1 className="hero-title"><span className="line"><span className="line-inner">Discover local</span></span><span className="line"><span className="line-inner">businesses in</span></span><span className="line"><span className="line-inner accent">Mamburao.</span></span></h1>
@@ -852,12 +876,19 @@ function App() {
             </form>
             <p className="hero-trust">A directory for curious visitors and proud locals.</p>
           </div>
-          <div className={`hero-scene ${scene3d ? 'scene-3d' : ''}`} aria-label="Illustration of a welcoming coastal town">
-            <div className="hero-3d" ref={hero3dRef} aria-hidden="true" />
-            <div className="scene-sun" /><div className="scene-hill hill-one" /><div className="scene-hill hill-two" />
-            <div className="scene-sea" /><div className="scene-village"><i /><i /><i /><i /></div>
-            <div className="scene-note"><span>✳</span><div>Make room for<br /><b>a local discovery.</b></div></div>
+          <aside className="hero-slide-card" aria-live="polite">
+            <span className="hero-slide-count">{String(heroIndex + 1).padStart(2, '0')} <i>/ {String(heroPhotos.length).padStart(2, '0')}</i></span>
+            <div key={heroPhoto.id} className="hero-slide-text">
+              <p className="hero-slide-label">{heroPhoto.label}</p>
+              <strong>{heroPhoto.title}</strong>
+              <span>{heroPhoto.caption}</span>
+            </div>
+            <a className="hero-slide-credit" href={heroPhoto.page} target="_blank" rel="noreferrer">Photo: {heroPhoto.credit} · {heroPhoto.license}</a>
+          </aside>
+          <div className="hero-dots" role="group" aria-label="Choose a photo">
+            {heroPhotos.map((photo, index) => <button key={photo.id} type="button" className={index === heroIndex ? 'is-active' : ''} onClick={() => goToHeroSlide(index)} aria-label={`Show photo: ${photo.title}`} aria-current={index === heroIndex}><span key={index === heroIndex ? `on-${heroIndex}` : 'off'} /></button>)}
           </div>
+          <a className="hero-scroll-cue" href="#categories" aria-label="Scroll to categories"><span />Scroll</a>
         </section>
 
         <section className="category-section" id="categories" data-reveal-section ref={categoriesRef}>
