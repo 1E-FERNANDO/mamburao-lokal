@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { businesses as sampleBusinesses, categories as sampleCategories, products as sampleProducts } from './data/businesses.js'
 import { categoryPhotos, galleryPhotos } from './data/photos.js'
 import { supabase } from './lib/supabase.js'
@@ -100,13 +100,46 @@ function DetailDialog({ item, type, onClose }) {
   )
 }
 
-function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer' }) {
-  const [mode, setMode] = useState('login')
+function friendlyAuthError(error) {
+  const text = error?.message || ''
+  if (/invalid login credentials/i.test(text)) return 'Incorrect email or password. Please check and try again.'
+  if (/email not confirmed/i.test(text)) return 'Please confirm your email first. Check your inbox (and Spam folder) for the confirmation link.'
+  if (/already registered|already been registered|user already exists/i.test(text)) return 'This email is already registered. Sign in instead, or use “Forgot password?”.'
+  if (/rate limit|too many|security purposes/i.test(text)) return 'Too many attempts. Please wait a minute, then try again.'
+  if (/failed to fetch|network/i.test(text)) return 'We could not reach the server. Please check your internet connection.'
+  if (/password should be|password.*characters/i.test(text)) return 'Your password must be at least 8 characters.'
+  if (/invalid.*email|unable to validate email/i.test(text)) return 'Please enter a valid email address.'
+  return text || 'Something went wrong. Please try again.'
+}
+
+function PasswordField({ label, value, onChange, autoComplete, autoFocus = false }) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <label className="auth-field">
+      <span className="auth-label">{label}</span>
+      <span className="password-wrap">
+        <input required minLength="8" type={visible ? 'text' : 'password'} autoComplete={autoComplete} autoFocus={autoFocus} value={value} onChange={(event) => onChange(event.target.value)} placeholder="At least 8 characters" />
+        <button type="button" className="password-toggle" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible}>{visible ? 'Hide' : 'Show'}</button>
+      </span>
+    </label>
+  )
+}
+
+const authCopy = {
+  login: { buyer: ['Welcome back!', 'Sign in to keep exploring local businesses in Mamburao.'], seller: ['Welcome back, seller!', 'Sign in to manage your business and products.'] },
+  signup: { buyer: ['Create a buyer account', 'For locals and visitors. Browse and contact Mamburao businesses.'], seller: ['Register your business', 'Create a seller account. An admin reviews your business before it goes public.'] },
+  forgot: { buyer: ['Reset your password', 'Enter your email and we will send you a link to set a new password.'], seller: ['Reset your password', 'Enter your email and we will send you a link to set a new password.'] },
+  reset: { buyer: ['Set a new password', 'Choose a new password for your account.'], seller: ['Set a new password', 'Choose a new password for your account.'] },
+}
+
+function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer', initialMode = 'login' }) {
+  const [mode, setMode] = useState(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [accountType, setAccountType] = useState(initialRole)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(null)
   const [busy, setBusy] = useState(false)
 
   const isSeller = accountType === 'seller'
@@ -114,75 +147,145 @@ function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer' }) {
   const modalRef = useRef(null)
   useEffect(() => { animateModal(modalRef.current, backdropRef.current) }, [])
 
-  function switchRole(role) {
-    setAccountType(role)
-    setMessage('')
-  }
+  // Close with Escape and stop the page behind from scrolling
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === 'Escape') onClose() }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = previousOverflow }
+  }, [onClose])
+
+  function switchRole(role) { setAccountType(role); setMessage(null) }
+  function switchMode(next) { setMode(next); setMessage(null); setPassword(''); setConfirmPassword('') }
+  const showError = (text) => setMessage({ type: 'error', text })
+  const showSuccess = (text) => setMessage({ type: 'success', text })
 
   async function submit(event) {
     event.preventDefault()
-    if (!supabase) return
+    if (!supabase || busy) return
+    const cleanEmail = email.trim().toLowerCase()
+    if ((mode === 'signup' || mode === 'reset') && password !== confirmPassword) {
+      showError('Passwords do not match. Please type the same password twice.')
+      return
+    }
     setBusy(true)
-    setMessage('')
+    setMessage(null)
     try {
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: cleanEmail,
           password,
-          options: { data: { full_name: fullName.trim(), account_type: accountType } },
+          options: { data: { full_name: fullName.trim(), account_type: accountType }, emailRedirectTo: window.location.origin },
         })
         if (error) throw error
+        // Supabase returns a user with no identities when the email is already registered
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          showError('This email is already registered. Sign in instead, or use “Forgot password?”.')
+          return
+        }
         if (data.session) {
           onAuthenticated(data.session)
-          if (accountType === 'seller') setMessage('Account created. Submit a business application from your dashboard; admin approval is required before seller access.')
+          return
         }
-        else {
-          setMode('login')
-          setPassword('')
-          setMessage(accountType === 'seller'
-            ? 'Account created. Confirm your email, then sign in below. Submit your business application from the dashboard; admin approval is required before seller access.'
-            : 'Account created. Confirm your email if you have not yet, then sign in below with your email and password.')
-        }
-      } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+        setMode('login')
+        setPassword('')
+        setConfirmPassword('')
+        showSuccess(isSeller
+          ? 'Account created! Check your email to confirm it, then sign in here. After signing in, send your business application from your dashboard.'
+          : 'Account created! Check your email (and Spam folder) to confirm it, then sign in here.')
+      } else if (mode === 'login') {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
         if (error) throw error
         onAuthenticated(data.session)
+      } else if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: window.location.origin })
+        if (error) throw error
+        showSuccess('If that email has an account, a reset link is on its way. Check your inbox (and Spam folder).')
+      } else if (mode === 'reset') {
+        const { error } = await supabase.auth.updateUser({ password })
+        if (error) throw error
+        const { data } = await supabase.auth.getSession()
+        if (data.session) onAuthenticated(data.session)
+        else { setMode('login'); showSuccess('Password updated. You can now sign in.') }
       }
     } catch (error) {
-      setMessage(error.message || 'Unable to complete sign-in. Please try again.')
+      showError(friendlyAuthError(error))
     } finally {
       setBusy(false)
     }
   }
 
+  const [title, intro] = authCopy[mode][accountType]
+  const submitLabel = {
+    login: isSeller ? 'Sign in as seller' : 'Sign in',
+    signup: isSeller ? 'Create seller account' : 'Create account',
+    forgot: 'Send reset link',
+    reset: 'Save new password',
+  }[mode]
+
   return (
     <div ref={backdropRef} className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <section ref={modalRef} className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-        <button className="modal-close" onClick={onClose} aria-label="Close sign in">×</button>
-        <p className="eyebrow">MAMBURAO LOKAL ACCOUNT</p>
-        <h2 id="auth-title">{supabase ? (mode === 'login' ? (isSeller ? 'Seller sign in' : 'Buyer sign in') : (isSeller ? 'Register as a seller' : 'Register as a buyer')) : 'Accounts are not connected yet'}</h2>
-        {supabase && (
-          <div className="auth-tabs" role="tablist" aria-label="Account type">
-            <button type="button" role="tab" aria-selected={!isSeller} className={!isSeller ? 'tab-active' : ''} onClick={() => switchRole('buyer')}>🛍️ Buyer</button>
-            <button type="button" role="tab" aria-selected={isSeller} className={isSeller ? 'tab-active' : ''} onClick={() => switchRole('seller')}>🏪 Seller</button>
+      <section ref={modalRef} className="auth-modal auth-split" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <aside className="auth-visual" aria-hidden="true">
+          <img src={galleryPhotos[0]?.src} alt="" />
+          <div className="auth-visual-copy">
+            <span className="brand-mark">M</span>
+            <strong>Mamburao Lokal</strong>
+            <p>Local finds, close to home. Discover food, stays and shops around Mamburao.</p>
           </div>
-        )}
-        {supabase && <p className="auth-intro">{isSeller ? 'For business owners. Register to list your store and products. An administrator reviews your business before it goes public.' : 'For locals and visitors. Create an account to browse and contact local businesses.'}</p>}
-        {supabase ? (
-          <form className="stack-form" onSubmit={submit}>
-            {mode === 'signup' && <label>Full name<input required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} /></label>}
-            <label>Email address<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-            <label>Password<input required minLength="8" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-            {message && <p className="form-message" role="status">{message}</p>}
-            <button className="button button-green" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? (isSeller ? 'Sign in as seller' : 'Sign in as buyer') : (isSeller ? 'Register my business account' : 'Register as buyer')}</button>
-            <button type="button" className="text-button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage('') }}>
-              {mode === 'login' ? 'New here? Create an account' : 'Already registered? Sign in'}
-            </button>
-            {mode === 'login' && <p className="auth-role-note">Your access role is assigned by the system. Admin access is granted separately and cannot be selected here.</p>}
+        </aside>
+
+        <div className="auth-panel">
+          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+          <p className="eyebrow">MAMBURAO LOKAL ACCOUNT</p>
+          <h2 id="auth-title">{title}</h2>
+          <p className="auth-intro">{intro}</p>
+
+          {(mode === 'login' || mode === 'signup') && (
+            <div className="auth-tabs" role="tablist" aria-label="Account type">
+              <button type="button" role="tab" aria-selected={!isSeller} className={!isSeller ? 'tab-active' : ''} onClick={() => switchRole('buyer')}>🛍️ Buyer</button>
+              <button type="button" role="tab" aria-selected={isSeller} className={isSeller ? 'tab-active' : ''} onClick={() => switchRole('seller')}>🏪 Seller</button>
+            </div>
+          )}
+
+          <form className="auth-form" onSubmit={submit}>
+            {mode === 'signup' && (
+              <label className="auth-field"><span className="auth-label">{isSeller ? 'Owner’s full name' : 'Full name'}</span>
+                <input required autoFocus autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Juan Dela Cruz" />
+              </label>
+            )}
+            {mode !== 'reset' && (
+              <label className="auth-field"><span className="auth-label">Email address</span>
+                <input required autoFocus={mode !== 'signup'} type="email" autoComplete="email" inputMode="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+              </label>
+            )}
+            {(mode === 'login' || mode === 'signup' || mode === 'reset') && (
+              <PasswordField
+                label={mode === 'reset' ? 'New password' : 'Password'}
+                value={password}
+                onChange={setPassword}
+                autoFocus={mode === 'reset'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              />
+            )}
+            {(mode === 'signup' || mode === 'reset') && (
+              <PasswordField label="Confirm password" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" />
+            )}
+            {mode === 'login' && <button type="button" className="text-button auth-forgot" onClick={() => switchMode('forgot')}>Forgot password?</button>}
+
+            {message && <p className={`form-message ${message.type === 'error' ? 'form-error' : 'form-success'}`} role={message.type === 'error' ? 'alert' : 'status'}>{message.text}</p>}
+
+            <button className="button button-green auth-submit" disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" /> Please wait…</> : submitLabel}</button>
           </form>
-        ) : (
-          <p className="setup-message">Add the Supabase URL and public anon key to your local <code>.env</code> file and apply the SQL migration to enable secure accounts. Demo browsing is available without an account.</p>
-        )}
+
+          <p className="auth-switch">
+            {mode === 'login' && <>New to Mamburao Lokal? <button type="button" className="text-button" onClick={() => switchMode('signup')}>Create an account</button></>}
+            {mode === 'signup' && <>Already have an account? <button type="button" className="text-button" onClick={() => switchMode('login')}>Sign in</button></>}
+            {(mode === 'forgot' || mode === 'reset') && <button type="button" className="text-button" onClick={() => switchMode('login')}>← Back to sign in</button>}
+          </p>
+          {mode === 'login' && <p className="auth-role-note">Admin accounts sign in here too. Your access is set by the system.</p>}
+        </div>
       </section>
     </div>
   )
@@ -355,7 +458,8 @@ function App() {
       setShowDashboard(Boolean(data?.session))
       loadProfile(data?.session || null)
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setAuthOpen('reset')
       setSession(nextSession)
       setShowDashboard(Boolean(nextSession))
       window.setTimeout(() => loadProfile(nextSession), 0)
@@ -421,6 +525,8 @@ function App() {
     if (sortOrder === 'featured') return [...results].sort((a, b) => Number(b.featured) - Number(a.featured))
     return results
   }, [products, activeCategory, query, sortOrder])
+
+  const closeAuth = useCallback(() => setAuthOpen(false), [])
 
   async function handleAuth(sessionValue) {
     setSession(sessionValue)
@@ -935,7 +1041,7 @@ function App() {
         <small className="footer-disclaimer">A community discovery platform · Verify listing details directly with the business.</small>
       </footer>
       {selectedItem && <DetailDialog item={selectedItem} type={selectedItem.type} onClose={() => setSelectedItem(null)} />}
-      {authOpen && <AuthDialog key={authOpen} initialRole={authOpen === 'seller' ? 'seller' : 'buyer'} onClose={() => setAuthOpen(false)} onAuthenticated={handleAuth} />}
+      {authOpen && <AuthDialog key={authOpen} initialRole={authOpen === 'seller' ? 'seller' : 'buyer'} initialMode={authOpen === 'reset' ? 'reset' : 'login'} onClose={closeAuth} onAuthenticated={handleAuth} />}
     </>
   )
 }
