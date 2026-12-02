@@ -676,6 +676,20 @@ function App() {
   const featuredRef = useRef(null)
   const exploreRef = useRef(null)
   const firstExploreRender = useRef(true)
+  const hero3dRef = useRef(null)
+  const [scene3d, setScene3d] = useState(false)
+
+  // Three.js hero scene (lazy-loaded so it does not slow the first paint)
+  useEffect(() => {
+    let dispose = null
+    let cancelled = false
+    import('./lib/hero3d.js').then((module) => {
+      if (cancelled) return
+      dispose = module.initHero3D(hero3dRef.current)
+      if (dispose) setScene3d(true)
+    }).catch(() => {})
+    return () => { cancelled = true; if (dispose) dispose(); setScene3d(false) }
+  }, [])
 
   // Landing intro + scroll animations (once)
   useEffect(() => initLandingAnimations(mainRef.current), [])
@@ -728,7 +742,8 @@ function App() {
             </form>
             <p className="hero-trust">A directory for curious visitors and proud locals.</p>
           </div>
-          <div className="hero-scene" aria-label="Illustration of a welcoming coastal town">
+          <div className={`hero-scene ${scene3d ? 'scene-3d' : ''}`} aria-label="Illustration of a welcoming coastal town">
+            <div className="hero-3d" ref={hero3dRef} aria-hidden="true" />
             <div className="scene-sun" /><div className="scene-hill hill-one" /><div className="scene-hill hill-two" />
             <div className="scene-sea" /><div className="scene-village"><i /><i /><i /><i /></div>
             <div className="scene-note"><span>✳</span><div>Make room for<br /><b>a local discovery.</b></div></div>
@@ -757,10 +772,11 @@ function App() {
               <figure className={`gallery-item gallery-${photo.size}`} key={photo.id}>
                 <img src={photo.src} alt={photo.title} loading="lazy" />
                 <figcaption><strong>{photo.title}</strong><span>{photo.caption}</span></figcaption>
+                <a className="photo-source" href={photo.page} target="_blank" rel="noreferrer" aria-label={`Photo credit: ${photo.credit}, ${photo.license}`}>© {photo.credit} · {photo.license}</a>
               </figure>
             ))}
           </div>
-          <p className="photo-credit">Illustrative stock photos. Replace with real Mamburao photos.</p>
+          <p className="photo-credit">Photos of Mamburao, Occidental Mindoro via <a href="https://commons.wikimedia.org/wiki/Category:Mamburao" target="_blank" rel="noreferrer">Wikimedia Commons</a>, used under their Creative Commons licenses. Category tile backgrounds are also Mamburao town scenes.</p>
         </section>
 
         <section className="how-section" id="how-it-works" data-reveal-section>

@@ -1,20 +1,19 @@
-// Landing page photos. These are royalty-free Unsplash stock photos used as placeholders.
-// To use real Mamburao photos: put your own files in /public/images and change the
-// URLs below to '/images/your-photo.jpg'.
-const unsplash = (id, width = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=75`
+// Real photos of Mamburao, Occidental Mindoro from Wikimedia Commons.
+// They are free to use with attribution (credit shown under the gallery).
+// To use your own photos instead: put files in /public/images and replace the URLs with '/images/your-photo.jpg'.
 
-// Photo shown on each category tile, keyed by category slug.
+// Photo shown on each category tile, keyed by category slug (Mamburao town scenery).
 export const categoryPhotos = {
-  food: unsplash('photo-1504674900247-0877df9cc836'),
-  accommodation: unsplash('photo-1566073771259-6a8506099945'),
-  shops: unsplash('photo-1544816155-12df9643f363'),
+  food: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Landscape_in_Mamburao_06.tif/lossy-page1-1280px-Landscape_in_Mamburao_06.tif.jpg',
+  accommodation: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Sunset_in_Mamburao_02.tif/lossy-page1-1280px-Sunset_in_Mamburao_02.tif.jpg',
+  shops: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Landscape_in_Mamburao_04.tif/lossy-page1-1280px-Landscape_in_Mamburao_04.tif.jpg',
 }
 
 // "Mamburao at a glance" gallery.
 export const galleryPhotos = [
-  { id: 'beach', src: unsplash('photo-1519046904884-53103b34b206', 1200), title: 'Sun, sand & sea', caption: 'Beaches and coastlines to unwind', size: 'large' },
-  { id: 'food', src: unsplash('photo-1555396273-367ea4eb4db5'), title: 'Taste the local', caption: 'Home-cooked dishes and native delicacies', size: 'tall' },
-  { id: 'palm', src: unsplash('photo-1590523278191-995cbcda646b'), title: 'Island life', caption: 'Slow days under the palms', size: 'tall' },
-  { id: 'sunset', src: unsplash('photo-1473116763249-2faaef81ccda'), title: 'Golden hours', caption: 'Sunsets over the shore', size: 'wide' },
-  { id: 'shop', src: unsplash('photo-1544816155-12df9643f363'), title: 'Bring a piece home', caption: 'Pasalubong and local crafts', size: 'wide' },
+  { id: 'sunset', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Sunset_in_Mamburao_01.tif/lossy-page1-1280px-Sunset_in_Mamburao_01.tif.jpg', title: 'Sunset over Mamburao', caption: 'Golden hour in Occidental Mindoro', size: 'large', credit: 'Illinois_Roadbuff (Rogue Jr)', license: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Sunset_in_Mamburao_01.tif' },
+  { id: 'mangyan', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Mangyan_Monument%2C_Mamburao%2C_Occidental_Mindoro%2C_May_2026.jpg/1280px-Mangyan_Monument%2C_Mamburao%2C_Occidental_Mindoro%2C_May_2026.jpg', title: 'Mangyan Monument', caption: 'Honoring the Mangyan heritage of Mindoro', size: 'tall', credit: 'Ralff Nestor Nacor', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Mangyan_Monument,_Mamburao,_Occidental_Mindoro,_May_2026.jpg' },
+  { id: 'liboro', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Liboro_Park%2C_Mamburao%2C_Occidental_Mindoro%2C_May_2026_%282%29.jpg/1280px-Liboro_Park%2C_Mamburao%2C_Occidental_Mindoro%2C_May_2026_%282%29.jpg', title: 'Liboro Park', caption: 'A public park at the heart of town', size: 'tall', credit: 'Ralff Nestor Nacor', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Liboro_Park,_Mamburao,_Occidental_Mindoro,_May_2026_(2).jpg' },
+  { id: 'mountains', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Landscape_in_Mamburao_07.tif/lossy-page1-1280px-Landscape_in_Mamburao_07.tif.jpg', title: 'Town & mountains', caption: 'Mamburao with the hills behind', size: 'wide', credit: 'Illinois_Roadbuff (Rogue Jr)', license: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Landscape_in_Mamburao_07.tif' },
+  { id: 'road', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Mindoro_West_Coastal_Road_in_Mamburao_01.tif/lossy-page1-1280px-Mindoro_West_Coastal_Road_in_Mamburao_01.tif.jpg', title: 'Along the coastal road', caption: 'Everyday streets of Mamburao', size: 'wide', credit: 'Illinois_Roadbuff (Rogue Jr)', license: 'CC BY 4.0', page: 'https://commons.wikimedia.org/wiki/File:Mindoro_West_Coastal_Road_in_Mamburao_01.tif' },
 ]

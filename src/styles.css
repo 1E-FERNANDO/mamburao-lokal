@@ -335,3 +335,14 @@ h1, h2, h3, p { margin-top: 0; }
   .gallery-large { grid-column: span 2; grid-row: span 2; }
   .category-tile.has-photo { min-height: 150px; }
 }
+
+.photo-source { position: absolute; right: 10px; top: 10px; z-index: 3; padding: 4px 8px; border-radius: 99px; background: #0b2a1699; color: #ffffffdd; font-size: 10px; opacity: 0; transition: opacity .25s ease; backdrop-filter: blur(4px); }
+.gallery-item:hover .photo-source, .photo-source:focus-visible { opacity: 1; }
+.photo-credit a { color: var(--forest); text-decoration: underline; }
+@media (hover: none) { .photo-source { opacity: 1; } }
+
+/* ---------- Three.js hero ---------- */
+.hero-3d { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hero-3d-canvas { display: block; width: 100%; height: 100%; }
+.hero-scene.scene-3d .scene-sun, .hero-scene.scene-3d .scene-hill, .hero-scene.scene-3d .scene-sea, .hero-scene.scene-3d .scene-village { display: none; }
+.hero-scene.scene-3d { background: linear-gradient(160deg, #d9f0df, #b9e0c6 55%, #9fd2ae); }
