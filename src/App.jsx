@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { businesses as sampleBusinesses, categories as sampleCategories, products as sampleProducts } from './data/businesses.js'
 import { categoryPhotos, galleryPhotos } from './data/photos.js'
 import { supabase } from './lib/supabase.js'
-import { animateListingCards, animateModal, initLandingAnimations, revealFeatured } from './lib/animations.js'
+import { animateListingCards, animateModal, initLandingAnimations, revealCategoryTiles, revealFeatured } from './lib/animations.js'
 import './styles.css'
 
 const categoryIcons = {
@@ -677,6 +677,7 @@ function App() {
   const exploreRef = useRef(null)
   const firstExploreRender = useRef(true)
   const hero3dRef = useRef(null)
+  const categoriesRef = useRef(null)
   const [scene3d, setScene3d] = useState(false)
 
   // Three.js hero scene (lazy-loaded so it does not slow the first paint)
@@ -693,6 +694,9 @@ function App() {
 
   // Landing intro + scroll animations (once)
   useEffect(() => initLandingAnimations(mainRef.current), [])
+
+  // Category tiles reveal once they exist (they may load after the first paint)
+  useEffect(() => revealCategoryTiles(categoriesRef.current), [categories.length])
 
   // Featured cards reveal on scroll once listings have loaded
   useEffect(() => {
@@ -750,7 +754,7 @@ function App() {
           </div>
         </section>
 
-        <section className="category-section" id="categories" data-reveal-section>
+        <section className="category-section" id="categories" data-reveal-section ref={categoriesRef}>
           <div className="section-heading"><div><p className="eyebrow">BROWSE YOUR WAY</p><h2>Find it by category</h2></div><a href="#explore">Explore all <span>→</span></a></div>
           <div className="category-grid">
             {categories.filter((category) => category.id !== 'all').map((category) => (

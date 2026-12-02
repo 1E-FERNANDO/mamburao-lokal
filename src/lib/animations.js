@@ -80,13 +80,6 @@ export function initLandingAnimations(root) {
       })
     })
 
-    ScrollTrigger.batch('.category-tile', {
-      start: 'top 90%',
-      once: true,
-      onEnter: (batch) => gsap.fromTo(batch, { y: 36, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, stagger: 0.12, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' }),
-    })
-    gsap.set('.category-tile', { opacity: 0 })
-
     ScrollTrigger.batch('.gallery-item', {
       start: 'top 90%',
       once: true,
@@ -173,4 +166,20 @@ export function animateModal(modal, backdrop) {
   if (!modal || prefersReducedMotion()) return
   gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out' })
   gsap.fromTo(modal, { y: 34, scale: 0.95, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.5)' })
+}
+
+/** Category tiles can load after first paint (live data), so reveal them on their own. */
+export function revealCategoryTiles(container) {
+  if (!container || prefersReducedMotion()) return () => {}
+  const ctx = gsap.context(() => {
+    if (!container.querySelector('.category-tile')) return
+    gsap.set('.category-tile', { opacity: 0 })
+    ScrollTrigger.batch('.category-tile', {
+      start: 'top 92%',
+      once: true,
+      onEnter: (batch) => gsap.fromTo(batch, { y: 36, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, stagger: 0.12, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' }),
+    })
+  }, container)
+  ScrollTrigger.refresh()
+  return () => ctx.revert()
 }
