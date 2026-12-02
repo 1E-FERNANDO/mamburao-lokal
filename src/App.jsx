@@ -126,7 +126,7 @@ function PasswordField({ label, value, onChange, autoComplete, autoFocus = false
 }
 
 const authCopy = {
-  login: { buyer: ['Welcome back!', 'Sign in to keep exploring local businesses in Mamburao.'], seller: ['Welcome back, seller!', 'Sign in to manage your business and products.'] },
+  login: { buyer: ['Welcome back!', 'Sign in to your Mamburao Lokal account.'], seller: ['Welcome back!', 'Sign in to your Mamburao Lokal account.'] },
   signup: { buyer: ['Create a buyer account', 'For locals and visitors. Browse and contact Mamburao businesses.'], seller: ['Register your business', 'Create a seller account. An admin reviews your business before it goes public.'] },
   forgot: { buyer: ['Reset your password', 'Enter your email and we will send you a link to set a new password.'], seller: ['Reset your password', 'Enter your email and we will send you a link to set a new password.'] },
   reset: { buyer: ['Set a new password', 'Choose a new password for your account.'], seller: ['Set a new password', 'Choose a new password for your account.'] },
@@ -218,7 +218,7 @@ function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer', initialMo
 
   const [title, intro] = authCopy[mode][accountType]
   const submitLabel = {
-    login: isSeller ? 'Sign in as seller' : 'Sign in',
+    login: 'Sign in',
     signup: isSeller ? 'Create seller account' : 'Create account',
     forgot: 'Send reset link',
     reset: 'Save new password',
@@ -242,8 +242,8 @@ function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer', initialMo
           <h2 id="auth-title">{title}</h2>
           <p className="auth-intro">{intro}</p>
 
-          {(mode === 'login' || mode === 'signup') && (
-            <div className="auth-tabs" role="tablist" aria-label="Account type">
+          {mode === 'signup' && (
+            <div className="auth-tabs" role="tablist" aria-label="I am registering as a">
               <button type="button" role="tab" aria-selected={!isSeller} className={!isSeller ? 'tab-active' : ''} onClick={() => switchRole('buyer')}>🛍️ Buyer</button>
               <button type="button" role="tab" aria-selected={isSeller} className={isSeller ? 'tab-active' : ''} onClick={() => switchRole('seller')}>🏪 Seller</button>
             </div>
@@ -284,7 +284,7 @@ function AuthDialog({ onClose, onAuthenticated, initialRole = 'buyer', initialMo
             {mode === 'signup' && <>Already have an account? <button type="button" className="text-button" onClick={() => switchMode('login')}>Sign in</button></>}
             {(mode === 'forgot' || mode === 'reset') && <button type="button" className="text-button" onClick={() => switchMode('login')}>← Back to sign in</button>}
           </p>
-          {mode === 'login' && <p className="auth-role-note">Admin accounts sign in here too. Your access is set by the system.</p>}
+          {mode === 'login' && <p className="auth-role-note">Buyers, sellers and admins all sign in here. We open the right dashboard for your account.</p>}
         </div>
       </section>
     </div>
@@ -1072,7 +1072,7 @@ function App() {
         <small className="footer-disclaimer">A community discovery platform · Verify listing details directly with the business.</small>
       </footer>
       {selectedItem && <DetailDialog item={selectedItem} type={selectedItem.type} onClose={() => setSelectedItem(null)} />}
-      {authOpen && <AuthDialog key={authOpen} initialRole={authOpen === 'seller' ? 'seller' : 'buyer'} initialMode={authOpen === 'reset' ? 'reset' : 'login'} onClose={closeAuth} onAuthenticated={handleAuth} />}
+      {authOpen && <AuthDialog key={authOpen} initialRole={authOpen === 'seller' ? 'seller' : 'buyer'} initialMode={authOpen === 'reset' ? 'reset' : authOpen === 'seller' ? 'signup' : 'login'} onClose={closeAuth} onAuthenticated={handleAuth} />}
     </>
   )
 }
